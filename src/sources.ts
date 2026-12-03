@@ -182,7 +182,7 @@ export const derivations = {
   ceiling: 'epsilon* = 1 - exp((ln(1-confidence) - ln G) / N). Conditional on a clean run, independent random-oracle draws, a bounded G, and a correct checker; not a posterior probability.',
   landability: 'P(clean draw) = (1-epsilon)^N; P(any clean draw) <= min(1, G*(1-epsilon)^N).',
   ecdsa: 'Q*T; retry proxy = Q*T / 0.99809; reduction = 1 - cutoff product / (2715*3960753).',
-  compounding: 'Union bound for 28 calls: min(1, 28*(1-0.99809)); not an independence assertion or full-Shor simulation.',
+  compounding: 'Conditional example for 28 calls: min(1, 28*(1-0.99809)), if each call has failure probability at most 1-0.99809. The observed rate does not certify that premise. The union bound does not require independence.',
   schrottenloher: 'Source reports 2^-13.3, approximately 1/10,000; zero-failure 95% rule-of-three = 3/10,000, approximately 2^-11.7.',
   tableReduction: 'Table 1: 1 - 2^21.19/2^21.36; Table 2 rounded totals: 1 - 2^26.11/2^26.27. Adding lookup to Table 1 instead gives 10.36%, not the same rounding path.',
   codec: 'Figure 1 table: 3^3 = 27 valid triplets fit in 2^5 = 32 words; one bit released. Round the iteration budget upward to a multiple of 3 in this lab.',

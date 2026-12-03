@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { ArrowDownRight, Clock3, Layers3 } from 'lucide-react';
 import { attackResources, clockMinutes, onSpendProbability } from '../ledger';
 import { additionSteps, costShares, googleStatements, networks, operatingPoints, parameters, raceAssumptions } from '../sources';
-import { Cite, Derivation, integer, NumberFact, percent, SectionTitle } from './shared';
+import { Cite, Derivation, integer, NumberFact, SectionTitle } from './shared';
+
+function formatModelValue(value: number, decimalPlaces: number): string {
+  const rounded = value.toFixed(decimalPlaces);
+  return value > 0 && Number(rounded) === 0 ? value.toExponential(2) : rounded;
+}
 
 export function LedgerView() {
   const [statementIndex, setStatementIndex] = useState(1);
@@ -64,7 +69,7 @@ export function LedgerView() {
       <div><h3>The on-spend race</h3><label className="field">Attack-time input<select value={raceClock} onChange={event => setRaceClock(event.target.value)} aria-label="Race clock input"><option value="figure">Figure 6: Google's stated 9 minutes</option><option value="headline">Headline low-gate, primed</option><option value="a1-gate">A1 low-gate, primed</option><option value="a1-qubit">A1 low-qubit, primed</option></select></label>
         <div className="race-input"><span data-testid="race-time">{attackTime.toFixed(4)}</span> min <span className="tag" data-testid="race-attribution">{raceClock === 'figure' ? 'Google Fig. 6 input' : 'lab derivation'}</span></div>
         <p className="formula">P(success) = exp(&minus;t<sub>attack</sub> / T<sub>block</sub>)</p>
-        <div className="race-list">{networks.map(network => { const probability = onSpendProbability(attackTime, network.blockMinutes); return <div className="race-row" key={network.name}><div><strong>{network.name}</strong><small>{network.blockMinutes} min / block</small></div><div className="race-track" aria-hidden="true"><span style={{ width: `${probability * 100}%` }} /></div><div className="race-result"><strong data-testid={`race-${network.name.toLowerCase()}`}>{probability.toFixed(4)}</strong><small>{raceClock === 'figure' ? network.paperBound : percent(probability, 2)}</small></div></div>; })}</div>
+        <div className="race-list">{networks.map(network => { const probability = onSpendProbability(attackTime, network.blockMinutes); return <div className="race-row" key={network.name}><div><strong>{network.name}</strong><small>{network.blockMinutes} min / block</small></div><div className="race-track" aria-hidden="true"><span style={{ width: `${probability * 100}%` }} /></div><div className="race-result"><strong data-testid={`race-${network.name.toLowerCase()}`}>{formatModelValue(probability, 4)}</strong><small>{raceClock === 'figure' ? network.paperBound : `${formatModelValue(probability * 100, 2)}%`}</small></div></div>; })}</div>
         <p className="caption-assumptions">{raceAssumptions}</p><Cite source="google" locator="III.B / Figure 6 caption" />
       </div>
     </div>
