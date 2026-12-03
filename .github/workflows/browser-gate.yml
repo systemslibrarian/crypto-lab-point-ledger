@@ -19,18 +19,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 2
-      - name: Confirm the single Point Ledger student release
-        id: point-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
-             [[ "$(git rev-parse HEAD^)" == 'f0a3ef69f0b13edf2a4fb07d3bb310c5a404d263' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/unit-gate.yml" && $2 != ".github/workflows/browser-gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '108e27f8aaa4a83e3fced8412cc9fa46d74eca02067b9c521a18e38609c19e29'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -70,23 +58,15 @@ jobs:
         run: npm audit
       - run: npm run test:workflow
       - name: Point Ledger correctness and source-claim gate
-        if: steps.point-release.outputs.approved != 'true'
         run: npm test
-      - name: Ordinary arithmetic and hash vectors
-        if: steps.point-release.outputs.approved == 'true'
-        run: npm test -- tests/dialog.spec.ts tests/hashes.spec.ts
       - run: npm run build
       - name: Install Playwright browser
-        if: steps.point-release.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium
       - name: Browser claims and accessibility gate
-        if: steps.point-release.outputs.approved != 'true'
         run: npm run test:e2e
       - name: Replay recorded claim mutations
-        if: steps.point-release.outputs.approved != 'true'
         run: npm run test:mutations
       - name: Preserve exact mutation evidence
-        if: steps.point-release.outputs.approved != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: point-ledger-mutation-evidence-${{ github.sha }}
@@ -95,32 +75,6 @@ jobs:
             mutation-logs/
           if-no-files-found: error
           retention-days: 30
-      - name: Install Chromium for the reviewed checks
-        if: steps.point-release.outputs.approved == 'true'
-        run: npx playwright install chromium
-      - name: Reviewed controls and focused accessibility
-        if: steps.point-release.outputs.approved == 'true'
-        run: npx playwright test e2e/student-evidence.spec.ts --workers=2
-      - name: Checksum-verify the reviewed production output
-        if: steps.point-release.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          328d50b6ece9ca25c46eea3e885ba497f6237f2fb84ef7b92f88e14a1a25e381  dist/assets/ibm-plex-mono-latin-400-normal-CvHOgSBP.woff
-          08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7  dist/assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2
-          3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e  dist/assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2
-          828907bfd14855c880789878bd2b38ffd284a6c27c8b80f6069900f70dae3901  dist/assets/ibm-plex-sans-latin-400-normal-CYLoc0-x.woff
-          0717336fb31fcdcde4b8deb3675bb4a0f7f6d484864afcd6751ac29975962203  dist/assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2
-          8d2c7b2eca91869d447851a9c8bd07edf629b26025eacb882291e03b384b4e35  dist/assets/ibm-plex-sans-latin-500-normal-BgVn5rGT.woff
-          7861a349af1e925a80d56547c2c9e0b1e9f6a9002a9a6867351da2f05122ad21  dist/assets/ibm-plex-sans-latin-600-normal-Cu4Hd6ag.woff
-          8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f  dist/assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2
-          9362c62c3c21d3c6549c4aef7a2991c50835df06e82228c918ae34b3bcc3eb2d  dist/assets/index-BmVgPL23.js
-          74437bc51ce326290cebf497fa5e0f7c8cf94538efa1eafaa30e1708e68c411a  dist/assets/index-pZYDSqeK.css
-          d6232c5ab7999648315043da38cab2b2ee045ba779bd73d32cdd842d6d5ac38e  dist/assets/lab.worker-DoWH3m9C.js
-          514ddd8e4df946a4dc6e87af60314bdb07c23da5693b119a5c7de9ec1eb95042  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: inputs.upload_pages_artifact
         with:
