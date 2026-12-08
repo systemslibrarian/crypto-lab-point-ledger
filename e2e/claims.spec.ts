@@ -256,3 +256,60 @@ test('responsive: nonblank plots, no horizontal overflow, desktop and mobile scr
     await expectNoHorizontalOverflow(page, `proof ${viewport.width}`);
   }
 });
+
+/* 8 December 2026 — conditional hero wording.
+ * Shor's attack on secp256k1 is conditional on a large fault-tolerant quantum
+ * computer. Any sentence in the hero, title, meta tags, README or page text that
+ * speaks of breaking Bitcoin's curve must carry that condition. Three unrelated
+ * uses of "break" are exempt by exact string only. */
+const FT_CONDITION = 'with a large fault-tolerant quantum computer';
+const HERO_DESC = `What it would cost to break Bitcoin's curve ${FT_CONDITION}, where that cost lives, and what a zero-knowledge proof of the cost actually proves.`;
+const BREAK_EXEMPT = ['Break the budget', 'Deliberately broken mode', 'Breaking ECDSA, honestly'];
+const BREAK_WORD = /\bbreak(s|ing)?\b|\bbroken\b/i;
+const BREAK_CURVE = /\bbreak(s|ing)?\b[^.]*\bBitcoin['’]s curve\b/i;
+
+/** Sentences that mention breaking, after removing the exact exempt strings. */
+function unconditionalBreakSentences(text: string): string[] {
+  let rest = text.replace(/\s+/g, ' ');
+  for (const exempt of BREAK_EXEMPT) rest = rest.split(exempt).join(' ');
+  return rest.split(/(?<=[.!?])\s+/).filter((s) => BREAK_WORD.test(s) && !s.includes(FT_CONDITION));
+}
+
+test('break-check helper: flags the old hero, passes the new one and the exempt strings', () => {
+  expect(unconditionalBreakSentences("What it costs to break Bitcoin's curve, where that cost lives.")).toHaveLength(1);
+  expect(unconditionalBreakSentences("Shor breaks Bitcoin's curve.")).toHaveLength(1);
+  expect(unconditionalBreakSentences(HERO_DESC)).toEqual([]);
+  expect(BREAK_CURVE.test(HERO_DESC)).toBe(true);
+  expect(unconditionalBreakSentences(BREAK_EXEMPT.join('. ') + '.')).toEqual([]);
+  expect(unconditionalBreakSentences('Break the budget again.')).toEqual([]);
+  expect(unconditionalBreakSentences('Breaking the curve, honestly.')).toHaveLength(1);
+});
+
+test('hero, title, meta and README state the fault-tolerant condition when they speak of breaking the curve', async ({ page }) => {
+  const hero = page.locator('.cl-hero-desc');
+  await expect(hero).toHaveText(HERO_DESC);
+  const head = await page.evaluate(() => [document.title,
+    ...[...document.querySelectorAll('meta[content]')].map((m) => m.getAttribute('content') ?? '')].join('. '));
+  expect(unconditionalBreakSentences(head)).toEqual([]);
+  const { readFileSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const html = readFileSync(`${root}index.html`, 'utf8');
+  const staticHead = [...html.matchAll(/<title>([^<]*)<\/title>|<meta[^>]*\bcontent="([^"]*)"/g)].map((m) => m[1] ?? m[2]).join('. ');
+  expect(unconditionalBreakSentences(staticHead)).toEqual([]);
+  expect(unconditionalBreakSentences(readFileSync(`${root}README.md`, 'utf8'))).toEqual([]);
+});
+
+test('no act shows unconditional break wording beyond the three exempt strings', async ({ page }) => {
+  for (const act of [0, 1, 2, 3]) {
+    await openAct(page, act);
+    const text = String(await page.evaluate(() => document.body.textContent));
+    expect(unconditionalBreakSentences(text), `act ${act}`).toEqual([]);
+  }
+  // Exercise the exemption: the aliasing toggle's "Deliberately broken mode" is allowed.
+  await openAct(page, 3);
+  await page.getByLabel('Check operand aliasing').uncheck();
+  await expect(page.getByText('Deliberately broken mode', { exact: false })).toBeVisible();
+  const toggled = String(await page.evaluate(() => document.body.textContent));
+  expect(unconditionalBreakSentences(toggled)).toEqual([]);
+});
