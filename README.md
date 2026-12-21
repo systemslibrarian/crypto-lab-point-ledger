@@ -40,3 +40,13 @@ npm run test:a11y
 ```
 
 Pushes to `main` deploy through GitHub Actions after the unit, production-build, and WCAG A/AA browser gates pass. Pull requests run the same gates without publishing. A deployment can also be started manually from the **Build, test, and deploy to Pages** workflow.
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **SHA-256 component.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). The hash-function standard for the local test-selection component.
+- **SHAKE component.** National Institute of Standards and Technology (US). SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions. FIPS 202, 2015. [doi:10.6028/NIST.FIPS.202](https://doi.org/10.6028/NIST.FIPS.202). The extendable-output function standard for local test selection.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
