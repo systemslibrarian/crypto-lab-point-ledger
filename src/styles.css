@@ -27,9 +27,10 @@ a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px
 a:hover { color: #adf9e8; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 #app { outline: none; }
-#app button, #app input, #app select, #app textarea { font: inherit; }
-#app button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--control-border); border-radius: 5px; background-color: var(--surface); color: var(--text); cursor: pointer; font-size: .9rem; font-weight: 500; }
-#app button:hover { background-color: var(--raised); border-color: var(--accent); }
+/* The exhibit strip's tabs take their look from the strip rules below, not from the page's button. */
+#app button:not(:where(.exhibit-strip-item)), #app input, #app select, #app textarea { font: inherit; }
+#app button:not(:where(.exhibit-strip-item)) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--control-border); border-radius: 5px; background-color: var(--surface); color: var(--text); cursor: pointer; font-size: .9rem; font-weight: 500; }
+#app button:not(:where(.exhibit-strip-item)):hover { background-color: var(--raised); border-color: var(--accent); }
 #app button:disabled { cursor: not-allowed; color: #9aa7a1; border-color: #54665f; background-color: #1a201e; }
 #app button.primary, #app button[aria-pressed='true']:not(.step-strip button) { color: var(--ink); background-color: var(--accent); border-color: var(--accent); }
 #app p { margin: .65rem 0 1rem; }
@@ -155,18 +156,12 @@ input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--accent);
 .scope-note { display: flex; align-items: flex-start; gap: 13px; padding: 23px 0; margin-top: 32px; border-top: 1px solid var(--border); font-size: .78rem; color: var(--text-dim); }
 .scope-note svg { flex: 0 0 auto; margin-top: 7px; }
 .scope-note p { margin: 0 !important; }
-.scripture-footer { border-top: 1px solid var(--border); color: var(--text-dim); padding: 20px 0 26px; font-size: .74rem; text-align: center; }
 .status { display: flex; gap: 10px; padding: 12px 14px; margin: 16px 0; border-left: 3px solid var(--control-border); background-color: var(--surface); color: var(--text-dim); font-size: .85rem; }
 .status > svg { flex-shrink: 0; margin-top: 2px; }
 .status-pass { border-color: var(--accent); background-color: #18362b; color: #a2f6d6; }
 .status-fail { border-color: var(--coral); background-color: #392428; color: #ffc2c5; }
 .status-warn { border-color: var(--gold); background-color: #352b1c; color: #ffdb9f; }
 .mono { font-family: 'IBM Plex Mono', monospace; }
-.act-navigation { border-bottom: 1px solid var(--border); }
-.act-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
-#app .act-tabs button { justify-content: flex-start; gap: 11px; background-color: transparent; border: 0; border-radius: 0; padding: 17px 13px; border-bottom: 3px solid transparent; color: var(--text-dim); }
-#app .act-tabs button span { color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; font-size: .73rem; }
-#app .act-tabs button[aria-selected='true'] { border-bottom-color: var(--accent); color: var(--accent); background-color: #182b24; }
 .workbench { border: 1px solid var(--border); border-radius: 6px; padding: 22px; margin-top: 22px; background-color: #171e1c; }
 .input-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .button-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 15px 0; }
@@ -285,8 +280,6 @@ progress { display: block; width: 100%; height: 8px; accent-color: var(--accent)
   .ceiling-references strong { font-size: 1rem; }
   .ceiling-references > div { padding: 12px 6px; }
   .ceiling-references span { font-size: .67rem; overflow-wrap: anywhere; }
-  .act-tabs { grid-template-columns: 1fr 1fr; }
-  #app .act-tabs button { font-size: .84rem; padding: 12px 8px; }
   .workbench { padding: 14px; }
   .input-pair, .control-grid, .replay-values { grid-template-columns: 1fr; }
   .control-grid { gap: 16px; }
@@ -334,19 +327,97 @@ progress { display: block; width: 100%; height: 8px; accent-color: var(--accent)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
-#further-reading, #further-reading * { box-sizing: border-box; }
-#further-reading {
-  width: calc(100% - 2rem);
-  max-width: 1100px;
-  margin: 1.5rem auto;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+/* The exhibit strip. --strip-line is the cell boundary, the lab's control-border colour, which reaches 3:1 against the
+   page background and against a cell, hovered or not (e2e/nontext.ts measures it). Each cell draws its top and left
+   line as real borders (the non-text gate reads borders, not box-shadow); the list draws the right and bottom edge,
+   so every cell keeps a 3:1 edge. */
+.exhibit-strip { --strip-line: var(--control-border, var(--border-strong, var(--border))); margin: 1.25rem 0; }
+.exhibit-strip > ol,
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol { margin: 0; }
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
   background: var(--surface);
   color: var(--text);
-  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
-#further-reading h2 { margin-top: 0; }
-#further-reading ul { padding-left: 1.25rem; list-style: disc; }
-#further-reading li + li { margin-top: 0.9rem; }
-#further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--text-dim); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.exhibit-strip-item[aria-selected="true"],
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol,
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd),
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* The end of the page: Further reading, Related demos and the verse, after <main> in .page-content's column. */
+/* A closed <details> shows nothing, but Chromium still lays its contents out when asked for their boxes: the folded
+   source register at the end of <main> would measure as text below the verse at 1280 px. display:none takes the
+   folded contents out of layout as well. */
+#sources:not([open]) > :not(summary) { display: none; }
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--text-dim); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--accent); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--border); color: var(--text-dim); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
+}
