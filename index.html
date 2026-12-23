@@ -20,14 +20,34 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and defensive implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Original quantum discrete-logarithm algorithm.</strong> Peter W. Shor. Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer. SIAM Journal on Computing 26(5), 1997, pp. 1484–1509. <a href="https://doi.org/10.1137/S0097539795293172" target="_blank" rel="noopener noreferrer">doi:10.1137/S0097539795293172</a>. Gives efficient algorithms for factoring and for discrete logarithms on a hypothetical quantum computer; the elliptic-curve form of its discrete-logarithm algorithm is the computation whose cost the ledger exhibit counts.</li>
+      <li><strong>Earlier elliptic-curve resource estimate.</strong> Martin Roetteler, Michael Naehrig, Krysta M. Svore, Kristin E. Lauter. Quantum Resource Estimates for Computing Elliptic Curve Discrete Logarithms. Advances in Cryptology – ASIACRYPT 2017, pp. 241–270, 2017. <a href="https://doi.org/10.1007/978-3-319-70697-9_9" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-70697-9_9</a>. Estimates the quantum resources needed to compute elliptic-curve discrete logarithms, an earlier entry of the kind the ledger exhibit compares; check its gate accounting before setting its figures beside the 2026 rows.</li>
+      <li><strong>Secp256k1 resource estimates behind the ledger.</strong> Ryan Babbush, Adam Zalcman, Craig Gidney, Michael Broughton, Tanuj Khattar, Hartmut Neven, Thiago Bergamaschi, Justin Drake, Dan Boneh. Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations. PRX Quantum 7(3), 031001, 2026. <a href="https://doi.org/10.1103/j3xf-bw18" target="_blank" rel="noopener noreferrer">doi:10.1103/j3xf-bw18</a>. The journal version of arXiv 2603.28846, the Google paper this lab reads: Shor&#39;s algorithm for the secp256k1 discrete-logarithm problem in at most 1,200 logical qubits and 90 million Toffoli gates, or 1,450 qubits and 70 million, validated with the zero-knowledge proof that the proof exhibit examines, and the fast-clock machines and on-spend attacks that the ledger&#39;s block-time race models.</li>
+      <li><strong>Open benchmark for point-addition circuits.</strong> Jieyi Long, Theodore Pender, Zhao Huang, Manuel B. Santos, et al. ECDSA.Fail: Open Autoresearch for Optimizing Elliptic-Curve Point Addition in Shor&#39;s Algorithm. arXiv preprint 2609.09582, 2026. <a href="https://doi.org/10.48550/arxiv.2609.09582" target="_blank" rel="noopener noreferrer">doi:10.48550/arxiv.2609.09582</a>. Reports a public leaderboard of reversible secp256k1 point-addition circuits scored by peak qubits times average Toffoli count, and a windowed-compatible variant with 0.99809 empirical success on 100,000 random inputs; the ledger&#39;s ECDSA.Fail rows and the test-set exhibit&#39;s 0.99809 figure come from it.</li>
+      <li><strong>Weak Fiat-Shamir attacks on proof systems.</strong> Quang Dao, Jim Miller, Opal Wright, Paul Grubbs. Weak Fiat-Shamir Attacks on Modern Proof Systems. 2023 IEEE Symposium on Security and Privacy, pp. 199–216, 2023. <a href="https://doi.org/10.1109/sp46215.2023.10179408" target="_blank" rel="noopener noreferrer">doi:10.1109/sp46215.2023.10179408</a>. Finds 30 open-source implementations of modern proof systems that apply the Fiat-Shamir transformation incorrectly and develops knowledge-soundness attacks on four of them; it shows, as the proof exhibit does with a checker bug, that a proof is only as sound as the code that implements it.</li>
       <li><strong>SHA-256 component.</strong> National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.180-4</a>. The hash-function standard for the local test-selection component.</li>
       <li><strong>SHAKE component.</strong> National Institute of Standards and Technology (US). SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions. FIPS 202, 2015. <a href="https://doi.org/10.6028/NIST.FIPS.202" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.202</a>. The extendable-output function standard for local test selection.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-shor/">Shor</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-factor-forge/">Factor Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-zk-proof-lab/">ZK Proof Lab</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ec-point-arithmetic/">Point Arithmetic</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-frozen-heart/">Frozen Heart</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 
     <script type="module" src="./src/main.tsx"></script>
