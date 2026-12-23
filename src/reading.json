@@ -13,7 +13,7 @@
     "doi": "10.1007/978-3-319-70697-9_9",
     "catalogId": "EP2017-0598",
     "checkedUtc": "2026-12-23",
-    "note": "Estimates the quantum resources needed to compute elliptic-curve discrete logarithms, an earlier entry of the kind the ledger exhibit compares; check its gate accounting before setting its figures beside the 2026 rows."
+    "note": "Estimates the quantum resources needed to compute elliptic-curve discrete logarithms; it predates the ledger exhibit's 2026 rows and is not one of them, so check its gate accounting before setting its figures beside them."
   },
   {
     "label": "Secp256k1 resource estimates behind the ledger",
@@ -37,7 +37,7 @@
     "doi": "10.1109/sp46215.2023.10179408",
     "catalogId": "EP2023-0691",
     "checkedUtc": "2026-12-23",
-    "note": "Finds 30 open-source implementations of modern proof systems that apply the Fiat-Shamir transformation incorrectly and develops knowledge-soundness attacks on four of them; it shows, as the proof exhibit does with a checker bug, that a proof is only as sound as the code that implements it."
+    "note": "Surveys open-source implementations of modern proof systems, finds 30 that use the weak Fiat-Shamir transformation across 12 proof systems, and develops knowledge-soundness attacks on four of those systems; like the proof exhibit's checker bugs, it shows that a proof is only as sound as the code that implements it."
   },
   {
     "label": "SHA-256 component",
