@@ -19,7 +19,7 @@
     "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-mono": "6.0.1",
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@noble/hashes": "2.5.1",
     "lucide-react": "1.96.0",
